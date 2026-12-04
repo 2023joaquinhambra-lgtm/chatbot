@@ -3,44 +3,37 @@
 // FUTBOT - MOTOR DE CONVERSACIÓN
 // ========================================
 
-// Árbol de conversación cargado desde JSON.
 let arbol = {};
-
-// Nombre de la persona durante la sesión.
 let nombreUsuario = "";
-
-// Nodo que se está mostrando.
 let nodoActual = null;
 
-// Elementos principales de la interfaz.
 const chat = document.getElementById("chat-content");
 const zonaChat = document.getElementById("zona de chat");
-const zonaEscritura = document.getElementById("zona de escritura");
 const inputContainer = document.getElementById("input-container");
 
 // ========================================
-// CARGA DEL ÁRBOL DE DECISIÓN
+// CARGAR ÁRBOL JSON
 // ========================================
 
 async function cargarArbol() {
     try {
-        const respuesta = await fetch("arbol_decision.json");
+        const respuesta = await fetch("./arbol_decision.json");
 
         if (!respuesta.ok) {
-            throw new Error("No se pudo cargar el archivo.");
+            throw new Error("Error al cargar JSON");
         }
 
         arbol = await respuesta.json();
 
-        // Comprobar que exista el nodo inicial.
         if (!arbol.nodos || !arbol.nodos[arbol.inicio]) {
-            throw new Error("El árbol no contiene un nodo inicial válido.");
+            throw new Error("Árbol inválido");
         }
 
         mostrarNodo(arbol.inicio);
 
     } catch (error) {
         chat.innerHTML = "";
+        inputContainer.innerHTML = "";
 
         const mensaje = document.createElement("div");
         mensaje.className = "message bot";
@@ -48,12 +41,11 @@ async function cargarArbol() {
             "Abrí el proyecto con Live Server o un servidor local para que pueda leer arbol_decision.json";
 
         chat.appendChild(mensaje);
-        inputContainer.innerHTML = "";
     }
 }
 
 // ========================================
-// REEMPLAZAR VARIABLES DEL TEXTO
+// PERSONALIZAR TEXTOS
 // ========================================
 
 function personalizarTexto(texto) {
@@ -61,15 +53,13 @@ function personalizarTexto(texto) {
 }
 
 // ========================================
-// MOSTRAR MENSAJE
+// AGREGAR MENSAJES AL CHAT
 // ========================================
 
 function mostrarMensaje(texto, tipo = "bot") {
     const mensaje = document.createElement("div");
 
     mensaje.className = `message ${tipo}`;
-
-    // Permite saltos de línea sin interpretar HTML.
     mensaje.textContent = personalizarTexto(texto);
 
     chat.appendChild(mensaje);
@@ -78,37 +68,34 @@ function mostrarMensaje(texto, tipo = "bot") {
 }
 
 // ========================================
-// MOSTRAR NODO DEL ÁRBOL
+// MOSTRAR NODO
 // ========================================
 
 function mostrarNodo(id) {
     const nodo = arbol.nodos[id];
 
-    if (!nodo) {
-        return;
-    }
+    if (!nodo) return;
 
     nodoActual = id;
 
-    // Limpiar las opciones y el campo anterior.
+    // Limpiar los controles anteriores.
     inputContainer.innerHTML = "";
 
-    // Mostrar el mensaje del bot.
+    // Mostrar mensaje del bot.
     mostrarMensaje(nodo.texto);
 
-    // Si el nodo necesita un dato específico.
+    // Si necesita el nombre, mostrar el campo.
     if (nodo.tipo === "nombre") {
         mostrarCampoNombre(nodo);
+        return;
     }
 
-    // Crear las opciones de navegación.
+    // Mostrar las opciones abajo del chat.
     mostrarOpciones(nodo.opciones);
-
-    zonaChat.scrollTop = zonaChat.scrollHeight;
 }
 
 // ========================================
-// MOSTRAR OPCIONES COMO BOTONES
+// MOSTRAR OPCIONES EN ZONA DE ESCRITURA
 // ========================================
 
 function mostrarOpciones(opciones) {
@@ -116,13 +103,13 @@ function mostrarOpciones(opciones) {
 
     contenedor.className = "options-container";
 
-    opciones.forEach((opcion, indice) => {
+    opciones.forEach(opcion => {
         const boton = document.createElement("button");
 
         boton.type = "button";
         boton.className = "option-button";
+        boton.textContent = opcion.texto;
 
-        // Diferenciar visualmente las acciones.
         if (opcion.estilo === "primary") {
             boton.classList.add("primary");
         }
@@ -131,54 +118,49 @@ function mostrarOpciones(opciones) {
             boton.classList.add("danger");
         }
 
-        boton.textContent = opcion.texto;
-
         boton.addEventListener("click", () => {
 
-            // Evitar múltiples clics consecutivos.
+            // Evitar clics repetidos.
             if (contenedor.dataset.usado === "true") {
-                return;
-            }
-
-            // El nombre es obligatorio antes de continuar.
-            if (nodoActual === "bienvenida" &&
-                !validarNombre()) {
                 return;
             }
 
             contenedor.dataset.usado = "true";
 
-            // Mostrar la selección de la persona.
+            contenedor.querySelectorAll("button").forEach(b => {
+                b.disabled = true;
+            });
+
+            // Mostrar selección del usuario.
             mostrarMensaje(opcion.texto, "user");
 
-            // Reiniciar la conversación.
+            // Reiniciar conversación.
             if (opcion.accion === "reiniciar") {
                 nombreUsuario = "";
                 chat.innerHTML = "";
                 inputContainer.innerHTML = "";
+
                 mostrarNodo(opcion.siguiente);
                 return;
             }
 
-            // Navegar al nodo indicado.
+            // Continuar al siguiente nodo.
             mostrarNodo(opcion.siguiente);
         });
 
         contenedor.appendChild(boton);
     });
 
-    chat.appendChild(contenedor);
-
-    zonaChat.scrollTop = zonaChat.scrollHeight;
+    inputContainer.appendChild(contenedor);
 }
 
 // ========================================
-// CAMPO PARA INGRESAR EL NOMBRE
+// MOSTRAR CAMPO DE NOMBRE
 // ========================================
 
 function mostrarCampoNombre(nodo) {
-
     const etiqueta = document.createElement("label");
+
     etiqueta.className = "input-label";
     etiqueta.textContent = nodo.campo.etiqueta;
 
@@ -189,10 +171,10 @@ function mostrarCampoNombre(nodo) {
 
     input.type = "text";
     input.className = "name-input";
+    input.id = "nombre-usuario";
     input.placeholder = nodo.campo.placeholder;
     input.maxLength = 30;
     input.autocomplete = "given-name";
-    input.id = "nombre-usuario";
 
     const boton = document.createElement("button");
 
@@ -211,11 +193,9 @@ function mostrarCampoNombre(nodo) {
     ayuda.className = "input-hint";
     ayuda.textContent = nodo.campo.ayuda;
 
-    boton.addEventListener("click", () => {
-        validarNombre();
-    });
+    boton.addEventListener("click", validarNombre);
 
-    input.addEventListener("keydown", (evento) => {
+    input.addEventListener("keydown", evento => {
         if (evento.key === "Enter") {
             validarNombre();
         }
@@ -229,53 +209,46 @@ function mostrarCampoNombre(nodo) {
         error,
         ayuda
     );
+
+    input.focus();
 }
 
 // ========================================
-// VALIDACIÓN DEL NOMBRE
+// VALIDAR NOMBRE
 // ========================================
 
 function validarNombre() {
-
     const input = document.getElementById("nombre-usuario");
     const error = document.getElementById("error-nombre");
 
-    if (!input || !error) {
-        return false;
-    }
+    if (!input || !error) return;
 
     const nombre = input.value.trim();
 
-    // Solo letras, espacios, apóstrofes y guiones.
     const formatoValido =
         /^[\p{L}]+(?:[ '-][\p{L}]+)*$/u.test(nombre);
 
     if (!formatoValido || nombre.length < 2) {
-
         error.textContent =
-            arbol.nodos.bienvenida.campo.error;
+            arbol.nodos[nodoActual].campo.error;
 
         input.focus();
-
-        return false;
+        return;
     }
 
-    // Guardar el nombre solamente en memoria.
     nombreUsuario = nombre;
 
-    // Mostrar el nombre ingresado.
     mostrarMensaje(nombreUsuario, "user");
 
-    // Avanzar al menú principal.
-    mostrarNodo(
-        arbol.nodos.bienvenida.opciones[0].siguiente
-    );
+    // Avanzar al primer nodo indicado en el JSON.
+    const siguiente =
+        arbol.nodos[nodoActual].opciones[0].siguiente;
 
-    return true;
+    mostrarNodo(siguiente);
 }
 
 // ========================================
-// INICIO DEL PROGRAMA
+// INICIAR FUTBOT
 // ========================================
 
 cargarArbol();
