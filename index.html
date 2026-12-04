@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10131c">
+    <meta name="description" content="futbot - Tu compañero de fútbol">
+    <title>futbot | Tu compañero de fútbol</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="app-container">
+
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">⚽</div>
+                <div>
+                    <h1>futbot<span>.</span></h1>
+                    <p>Tu compañero de fútbol</p>
+                </div>
+            </div>
+
+            <div class="status">
+                <span class="status-dot"></span>
+                En línea
+            </div>
+        </header>
+
+        <section class="chat-card">
+
+            <div class="chat-header">
+                <div class="bot-avatar">⚽</div>
+                <div>
+                    <h2>Futbot</h2>
+                    <p>Siempre listo para hablar de fútbol</p>
+                </div>
+            </div>
+
+            <!-- Zona de chat -->
+            <section id="zona de chat"
+                     class="chat-messages"
+                     aria-label="Zona de chat"
+                     aria-live="polite">
+
+                <div id="chat-content"></div>
+
+            </section>
+
+            <!-- Zona de escritura -->
+            <section id="zona de escritura"
+                     class="writing-area"
+                     aria-label="Zona de escritura">
+
+                <div id="input-container"></div>
+
+            </section>
+
+        </section>
+
+        <footer class="footer">
+            <p>⚽ futbot · Donde el fútbol nunca termina</p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
